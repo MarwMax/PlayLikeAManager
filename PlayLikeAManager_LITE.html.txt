@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play Like a Manager – LITE 2025/26</title>
+
+<style>
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #111, #2c2c2c);
+  color: white;
+  overflow: hidden;
+  font-family: "Arial", sans-serif;
+}
+
+/* Intro animata */
+.intro-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: linear-gradient(135deg, #000, #222);
+  animation: fadeOut 1s ease-in-out 4s forwards;
+}
+.intro-logo {
+  font-size: 2.5em;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #f33;
+  text-shadow: 0 0 15px #f33, 0 0 30px #900;
+  animation: pulse 1.5s infinite alternate;
+}
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.1); opacity: 0.8; }
+}
+@keyframes fadeOut {
+  to { opacity: 0; visibility: hidden; }
+}
+audio { display: none; }
+</style>
+</head>
+<body>
+
+<!-- BLOCCO 1 – Intro -->
+<div class="intro-screen">
+  <div class="intro-logo">Play Like a Manager</div>
+  <div style="margin-top:10px; font-size:1em;">Versione LITE 2025/26</div>
+</div>
+<audio id="introSound" autoplay>
+  <source src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg" type="audio/ogg">
+</audio>
+
+<script>
+const introAudio = document.getElementById("introSound");
+introAudio.volume = 0.5;
+
+// BLOCCO 2 – Menù principale
+setTimeout(() => {
+  document.body.innerHTML = `
+    <div class="menu-container">
+      <h1>Play Like a Manager</h1>
+      <p>Versione LITE 2025/26</p>
+
+      <div class="menu-section">
+        <label for="league">Scegli il Campionato:</label>
+        <select id="league">
+          <option value="serie">Serie Italia 🇮🇹</option>
+          <option value="premier">Premier League 🇬🇧</option>
+          <option value="lalig">La Lig 🇪🇸</option>
+          <option value="ligue1">Ligue One 🇫🇷</option>
+          <option value="bundes">Bundeliga 🇩🇪</option>
+        </select>
+      </div>
+
+      <div class="menu-section">
+        <label for="team">Scegli la Squadra:</label>
+        <select id="team">
+          <option>Milano FC</option>
+          <option>Torina United</option>
+          <option>Romana SC</option>
+          <option>Napolia Calcio</option>
+          <option>Florenzia 1899</option>
+        </select>
+      </div>
+
+      <button id="startGame">Inizia la Carriera ⚽</button>
+    </div>
+  `;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .menu-container {
+      text-align: center;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding-top: 10vh;
+    }
+    select, button {
+      margin-top: 15px;
+      padding: 10px;
+      font-size: 1em;
+      border-radius: 5px;
+      border: none;
+    }
+    button {
+      background: #f33;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #c11;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+    }
+  `;
+  document.head.appendChild(style);
+
+  document.getElementById("startGame").addEventListener("click", () => {
+    const campionato = document.getElementById("league").value;
+    const squadra = document.getElementById("team").value;
+
+    localStorage.setItem("campionato", campionato);
+    localStorage.setItem("squadra", squadra);
+
+    document.body.innerHTML = "<h2 style='text-align:center;margin-top:40vh;'>Caricamento carriera di " + squadra + "...</h2>";
+    setTimeout(() => {
+      avviaGioco(campionato, squadra);
+    }, 2000);
+  });
+}, 5000);
+
+// BLOCCO 3 – Gioco e Calciomercato
+const squadre = {
+  "serie": ["Milano FC", "Romana SC", "Napolia Calcio", "Torina United", "Florenzia 1899"],
+  "premier": ["Londona City", "Manchesta FC", "Liverpolis", "Chelsey FC", "Newcaston United"],
+  "lalig": ["Madrida CF", "Barceno SC", "Sevilla United", "Bilbao CF", "Valenzia FC"],
+  "ligue1": ["Parigia SC", "Marsel FC", "Lyona United", "Lillem", "Nizza CF"],
+  "bundes": ["Munchen FC", "Berlino SC", "Dortmunda", "Lipsen United", "Friburga 04"]
+};
+
+function generaRosa() {
+  const ruoli = ["Portiere", "Difensore", "Centrocampista", "Attaccante"];
+  const nomi = ["Luca", "Marco", "Antonio", "Giovanni", "Francesco", "Paolo", "Riccardo", "Andrea", "Simone", "Matteo"];
+  const cognomi = ["Rossi", "Bianchi", "Ferrari", "Romano", "Ricci", "Marino", "Gallo", "Conti", "De Luca", "Greco"];
+  const rosa = [];
+  for (let i = 0; i < 11; i++) {
+    const nome = nomi[Math.floor(Math.random() * nomi.length)] + " " + cognomi[Math.floor(Math.random() * cognomi.length)];
+    const ruolo = ruoli[Math.floor(Math.random() * ruoli.length)];
+    const valore = Math.floor(Math.random() * 30) + 5;
+    rosa.push({ nome, ruolo, valore });
+  }
+  return rosa;
+}
+
+function avviaGioco(campionato, squadra) {
+  let rosa = generaRosa();
+  let budget = 100;
+
+  document.body.innerHTML = `
+    <div class="game-container">
+      <h2>${squadra} – Calciomercato 2025/26</h2>
+      <p>Budget: <span id="budget">${budget}</span> milioni 💰</p>
+      <button id="mercatoBtn">Apri Calciomercato</button>
+      <button id="salvaBtn">Salva</button>
+      <button id="menuBtn">Menù</button>
+      <h3>Rosa Attuale:</h3>
+      <ul id="rosa"></ul>
+    </div>
+  `;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .game-container { color:white; text-align:center; font-family:Arial; }
+    ul { list-style:none; padding:0; }
+    li { background:#222; margin:5px; padding:8px; border-radius:5px; }
+    button { margin:5px; padding:10px; border:none; border-radius:5px; background:#f33; color:white; cursor:pointer; }
+    button:hover { background:#c11; }
+  `;
+  document.head.appendChild(style);
+
+  function aggiornaRosa() {
+    document.getElementById("rosa").innerHTML = rosa.map(g => `<li>${g.nome} – ${g.ruolo} – 💵 ${g.valore}M</li>`).join("");
+  }
+  aggiornaRosa();
+
+  document.getElementById("mercatoBtn").addEventListener("click", () => {
+    const scelta = Math.random() < 0.5 ? "acquisto" : "vendita";
+    if (scelta === "acquisto") {
+      const nuovo = generaRosa()[0];
+      const prezzo = nuovo.valore;
+      if (budget >= prezzo) {
+        const conferma = confirm(`Vuoi acquistare ${nuovo.nome} (${nuovo.ruolo}) per ${prezzo} milioni?`);
+        if (conferma) {
+          rosa.push(nuovo);
+          budget -= prezzo;
+          aggiornaRosa();
+          document.getElementById("budget").textContent = budget;
+        }
+      } else {
+        alert("Budget insufficiente!");
+      }
+    } else {
+      const index = Math.floor(Math.random() * rosa.length);
+      const giocatore = rosa[index];
+      const offerta = Math.floor(giocatore.valore * (1 + Math.random() * 0.5));
+      const conferma = confirm(`Offerta per ${giocatore.nome}: ${offerta} milioni. Accetti?`);
+      if (conferma) {
+        rosa.splice(index, 1);
+        budget += offerta;
+        aggiornaRosa();
+        document.getElementById("budget").textContent = budget;
+      }
+    }
+  });
+
+  document.getElementById("salvaBtn").addEventListener("click", () => {
+    localStorage.setItem("rosa", JSON.stringify(rosa));
+    localStorage.setItem("budget", budget);
+    localStorage.setItem("squadra", squadra);
+    localStorage.setItem("campionato", campionato);
+    alert("Partita salvata 💾");
+  });
+
+  document.getElementById("menuBtn").addEventListener("click", () => {
+    location.reload();
+  });
+}
+
+// BLOCCO 4 – Ripresa automatica
+window.addEventListener("load", () => {
+  const squadraSalvata = localStorage.getItem("squadra");
+  const campionatoSalvato = localStorage.getItem("campionato");
+  const rosaSalvata = localStorage.getItem("rosa");
+  const budgetSalvato = localStorage.getItem("budget");
+  if (squadraSalvata && rosaSalvata && budgetSalvato) {
+    const conferma = confirm(`Riprendere la carriera con ${squadraSalvata}?`);
+    if (conferma) {
+      avviaGioco(campionatoSalvato, squadraSalvata);
+    }
+  }
+});
+</script>
+
+<style>
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  background: radial-gradient(circle at center, #111 0%, #000 100%);
+  color: white;
+  font-family: "Poppins", sans-serif;
+}
+button {
+  background: linear-gradient(90deg, #ff3333, #cc0000);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 20px;
+  color: white;
+  cursor: pointer;
+}
+h1, h2 {
+  text-shadow: 0 0 10px #f33, 0 0 20px #900;
+}
+</style>
+</body>
+</html>
